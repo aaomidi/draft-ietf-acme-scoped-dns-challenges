@@ -1499,6 +1499,9 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
                   <li class="normal" id="section-3.2-2.2.2.1.3.5">
                     <p id="section-3.2-2.2.2.1.3.5.1">The <code>||</code> operator indicates concatenation of strings<a href="#section-3.2-2.2.2.1.3.5.1" class="pilcrow">¶</a></p>
 </li>
+                  <li class="normal" id="section-3.2-2.2.2.1.3.6">
+                    <p id="section-3.2-2.2.2.1.3.6.1">The domain name being validated is the value of the <code>identifier</code> field of the authorization object containing this challenge. For wildcard authorizations, this value does not include the "*." prefix (<span><a href="https://rfc-editor.org/rfc/rfc8555#section-7.1.4" class="relref">Section 7.1.4</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span>).<a href="#section-3.2-2.2.2.1.3.6.1" class="pilcrow">¶</a></p>
+</li>
                 </ul>
 </li>
               <li class="normal" id="section-3.2-2.2.2.2">
@@ -1535,7 +1538,7 @@ _irn4jvgahsogihvs._acme-challenge.example.org. 300 IN CNAME (
 <p id="section-3.2-8">Example response to the ACME server:<a href="#section-3.2-8" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.2-9">
 <pre>
-POST /acme/chall/Rg5dV14Gh1Q HTTP/1.1
+POST /acme/chall/i00MGYwLWIx HTTP/1.1
 Host: example.com
 Content-Type: application/jose+json
 
@@ -1544,7 +1547,7 @@ Content-Type: application/jose+json
     "alg": "ES256",
     "kid": "https://example.com/acme/acct/ExampleAccount",
     "nonce": "SS2sSl1PtspvFZ08kNtzKd",
-    "url": "https://example.com/acme/chall/Rg5dV14Gh1Q"
+    "url": "https://example.com/acme/chall/i00MGYwLWIx"
   }),
   "payload": base64url({}),
   "signature": "Q1bURgJoEslbD1c5...3pYdSMLio57mQNN4"
