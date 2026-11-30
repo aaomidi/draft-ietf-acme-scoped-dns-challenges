@@ -11,7 +11,7 @@
 <meta content="Fotis Loukos" name="author">
 <meta content="Stanislaw A. Janikowski" name="author">
 <meta content="
-       This document outlines a new DNS-based challenge type for the ACME protocol that enables multiple independent systems to authorize a single domain name concurrently. By adding a unique label to the DNS validation record name, the dns-account-01 challenge avoids CNAME delegation conflicts inherent to the dns-01 challenge type. This is particularly valuable for multi-region or multi-cloud deployments that wish to rely upon DNS-based domain control validation and need to independently obtain certificates for the same domain. 
+       This document outlines a new DNS-based challenge type for the Automated Certificate Management Environment (ACME) protocol that enables multiple independent systems to authorize a single domain name concurrently. By adding a unique label to the DNS validation record name, the  dns-account-01  challenge avoids CNAME delegation conflicts inherent to the  dns-01  challenge type. This is particularly valuable for multi-region or multi-cloud deployments that wish to rely upon DNS-based domain control validation and need to independently obtain certificates for the same domain. 
     " name="description">
 <meta content="xml2rfc 3.20.0" name="generator">
 <meta content="acme" name="keyword">
@@ -24,7 +24,7 @@
     intervaltree 3.0.2
     Jinja2 3.1.2
     lxml 5.2.1
-    platformdirs 4.14.5
+    platformdirs 4.14.8
     pycountry 23.12.11
     PyYAML 6.0.1
     requests 2.31.0
@@ -1217,7 +1217,7 @@ li > p:last-of-type:only-child {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Chariton, et al.</td>
-<td class="center">Expires 23 May 2027</td>
+<td class="center">Expires 3 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1230,12 +1230,12 @@ li > p:last-of-type:only-child {
 <dd class="internet-draft">draft-ietf-acme-dns-account-label-05</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-19" class="published">19 November 2026</time>
+<time datetime="2026-11-30" class="published">30 November 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-23">23 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-03">3 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1264,7 +1264,7 @@ li > p:last-of-type:only-child {
 <h1 id="title">Automated Certificate Management Environment (ACME) DNS Labeled With ACME Account ID Challenge</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document outlines a new DNS-based challenge type for the ACME protocol that enables multiple independent systems to authorize a single domain name concurrently. By adding a unique label to the DNS validation record name, the dns-account-01 challenge avoids CNAME delegation conflicts inherent to the dns-01 challenge type. This is particularly valuable for multi-region or multi-cloud deployments that wish to rely upon DNS-based domain control validation and need to independently obtain certificates for the same domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document outlines a new DNS-based challenge type for the Automated Certificate Management Environment (ACME) protocol that enables multiple independent systems to authorize a single domain name concurrently. By adding a unique label to the DNS validation record name, the <code>dns-account-01</code> challenge avoids CNAME delegation conflicts inherent to the <code>dns-01</code> challenge type. This is particularly valuable for multi-region or multi-cloud deployments that wish to rely upon DNS-based domain control validation and need to independently obtain certificates for the same domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1301,7 +1301,7 @@ li > p:last-of-type:only-child {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 23 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 3 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1393,8 +1393,8 @@ li > p:last-of-type:only-child {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The <code>dns-01</code> challenge specified in section 8.4 of <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>]</span> uses a single DNS authorization label (<code>_acme-challenge</code>) for domain validation. This single-label approach creates a limitation in domain validation: each domain can only delegate its validation to one ACME client at a time. Since delegation requires the use of CNAME records, of which only one can exist per DNS name, operators are forced to choose a single ACME challenge solver for their domain name.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">This limitation becomes particularly problematic in modern deployment architectures. In multi-region deployments, separate availability zones serve the same content while avoiding cross-zone dependencies. These zones need to independently obtain and manage certificates for the same domain name. Similarly, during zero-downtime migrations, two different infrastructure setups may coexist for extended periods, with both requiring access to valid certificates. Other use cases include multi-CDN deployments and the provision of backup certificates for use when an active certificate must be quickly revoked.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-1">The <code>dns-01</code> challenge specified in <span><a href="https://rfc-editor.org/rfc/rfc8555#section-8.4" class="relref">Section 8.4</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span> uses a single DNS authorization label (<code>_acme-challenge</code>) for domain validation. This single-label approach creates a limitation in domain validation: each domain can only delegate its validation to one ACME client at a time. Since delegation requires the use of CNAME records, of which only one can exist per DNS name, operators are forced to choose a single ACME challenge solver for their domain name.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">This limitation becomes particularly problematic in some deployments. For example, in multi-region deployments, separate availability zones serve the same content while avoiding cross-zone dependencies. These zones need to independently obtain and manage certificates for the same domain name. Similarly, during zero-downtime migrations, two different infrastructure setups may coexist for extended periods, with both requiring access to valid certificates. Other use cases include multi-CDN deployments and the provision of backup certificates for use when an active certificate must be quickly revoked.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">This document specifies a new challenge type: <code>dns-account-01</code>, which addresses these operational needs. The <code>dns-account-01</code> challenge incorporates the ACME account URL into the DNS validation record name, allowing multiple independent ACME clients to perform domain validation concurrently. Since these authorization labels depend on the ACME account KID (<span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-7.3" class="relref">Section 7.3</a></span>), operators can generate and configure the necessary DNS records in advance.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">This document does not deprecate the <code>dns-01</code> challenge specified in <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>]</span>. The ability to complete the <code>dns-account-01</code> challenge requires ACME server operators to deploy new code, making adoption of this challenge an opt-in process.<a href="#section-1-4" class="pilcrow">¶</a></p>
 </section>
@@ -1415,7 +1415,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
       <h2 id="name-dns-account-01-challenge">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-dns-account-01-challenge" class="section-name selfRef">DNS-ACCOUNT-01 Challenge</a>
       </h2>
-<p id="section-3-1">The <code>dns-account-01</code> challenge allows an ACME client to prove control of a domain name by provisioning a TXT resource record containing a designated value for a specific validation domain name. It leverages the ACME account URL to construct a unique but stable validation domain name. The ACME server validates control of the domain name by performing one or more DNS queries to this validation domain name, following CNAME records, to arrive at one or more TXT resource records. The ACME server verifies that the contents of one or more of these TXT record(s) match the digest value of the key authorization that is constructed from the token value provided in the challenge.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-1">The <code>dns-account-01</code> challenge allows an ACME client to prove control of a domain name by provisioning a TXT resource record containing a designated value for a specific validation domain name. It leverages the ACME account URL to construct a unique but stable validation domain name. The ACME server validates control of the domain name by performing one or more DNS queries to this validation domain name, following CNAME records, to arrive at one or more TXT resource records. The ACME server verifies that the contents of one or more of these TXT records match the digest value of the key authorization that is constructed from the token value provided in the challenge.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <div id="challenge-definition">
 <section id="section-3.1">
         <h3 id="name-challenge-definition">
@@ -1439,10 +1439,10 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
             <p id="section-3.1-2.5.1">validated (optional, string): The time at which the ACME server validated this challenge, as defined in <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-8" class="relref">Section 8</a></span>.<a href="#section-3.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.1-2.6">
-            <p id="section-3.1-2.6.1">error (optional, object): Error that occurred while the ACME server was validating the challenge, as defined in <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-8" class="relref">Section 8</a></span>.<a href="#section-3.1-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-3.1-2.6.1">error (optional, object): The error that occurred while the ACME server was validating the challenge, as defined in <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-8" class="relref">Section 8</a></span>.<a href="#section-3.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.1-3">Example challenge object:<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-3">An example challenge object is provided below:<a href="#section-3.1-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.1-4">
 <pre>
 {
@@ -1460,13 +1460,13 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <h3 id="name-challenge-fulfillment">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-challenge-fulfillment" class="section-name selfRef">Challenge Fulfillment</a>
         </h3>
-<p id="section-3.2-1">To fulfill this challenge, an ACME client performs the following steps:<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">To fulfill the "dns-account-01" challenge, an ACME client performs the following steps:<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-3.2-2">
 <li id="section-3.2-2.1">
             <p id="section-3.2-2.1.1">Construct Key Authorization<a href="#section-3.2-2.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2-2.1.2.1">
-                <p id="section-3.2-2.1.2.1.1">Construct a key authorization <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-8.1" class="relref">Section 8.1</a></span> from the <code>token</code> value provided in the challenge and the ACME client's account key<a href="#section-3.2-2.1.2.1.1" class="pilcrow">¶</a></p>
+                <p id="section-3.2-2.1.2.1.1">Construct a key authorization (<span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-8.1" class="relref">Section 8.1</a></span>) from the <code>token</code> value provided in the challenge and the ACME client's account key<a href="#section-3.2-2.1.2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-3.2-2.1.2.2">
                 <p id="section-3.2-2.1.2.2.1">Compute the SHA-256 digest <span>[<a href="#FIPS180-4" class="cite xref">FIPS180-4</a>]</span> of the key authorization<a href="#section-3.2-2.1.2.2.1" class="pilcrow">¶</a></p>
@@ -1494,7 +1494,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
                     <p id="section-3.2-2.2.2.1.3.3.1">base32 is the operation defined in <span>[<a href="#RFC4648" class="cite xref">RFC4648</a>]</span> and its use throughout this document is case-insensitive<a href="#section-3.2-2.2.2.1.3.3.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-3.2-2.2.2.1.3.4">
-                    <p id="section-3.2-2.2.2.1.3.4.1">ACCOUNT_URL is defined in <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-7.3" class="relref">Section 7.3</a></span> as the value in the <code>Location</code> header field. It is used exactly as supplied by the ACME server in the <code>Location</code> header field, which is the same string the ACME client carries in the JWS <code>kid</code> field. The SHA-256 operation is computed over the octets of this string, without any normalization, decoding, or case folding.<a href="#section-3.2-2.2.2.1.3.4.1" class="pilcrow">¶</a></p>
+                    <p id="section-3.2-2.2.2.1.3.4.1">ACCOUNT_URL is defined in <span><a href="https://rfc-editor.org/rfc/rfc8555#section-7.3" class="relref">Section 7.3</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span> as the value in the <code>Location</code> header field. It is used exactly as supplied by the ACME server in the <code>Location</code> header field, which is the same string the ACME client carries in the JWS <code>kid</code> field. The SHA-256 operation is computed over the octets of this string, without any normalization, decoding, or case folding.<a href="#section-3.2-2.2.2.1.3.4.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-3.2-2.2.2.1.3.5">
                     <p id="section-3.2-2.2.2.1.3.5.1">The <code>||</code> operator indicates concatenation of strings<a href="#section-3.2-2.2.2.1.3.5.1" class="pilcrow">¶</a></p>
@@ -1502,7 +1502,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
                 </ul>
 </li>
               <li class="normal" id="section-3.2-2.2.2.2">
-                <p id="section-3.2-2.2.2.2.1">Provision a DNS <code>TXT</code> record under the constructed validation domain name, containing the base64url encoding (per Section 5 of <span>[<a href="#RFC4648" class="cite xref">RFC4648</a>]</span>, without padding) of the SHA-256 digest computed in step 1.<a href="#section-3.2-2.2.2.2.1" class="pilcrow">¶</a></p>
+                <p id="section-3.2-2.2.2.2.1">Provision a DNS <code>TXT</code> record under the constructed validation domain name, containing the base64url encoding (per <span><a href="https://rfc-editor.org/rfc/rfc4648#section-5" class="relref">Section 5</a> of [<a href="#RFC4648" class="cite xref">RFC4648</a>]</span>, without padding) of the SHA-256 digest computed in step 1.<a href="#section-3.2-2.2.2.2.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
 </li>
@@ -1515,7 +1515,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
             </ul>
 </li>
         </ol>
-<p id="section-3.2-3">Example DNS record for domain <code>example.org</code> with account URL <code>https://example.com/acme/acct/ExampleAccount</code>:<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">Below is an example DNS record for domain <code>example.org</code> with account URL <code>https://example.com/acme/acct/ExampleAccount</code>:<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.2-4">
 <pre>
 _ujmmovf2vn55tgye._acme-challenge.example.org. 300 IN TXT (
@@ -1531,7 +1531,7 @@ _irn4jvgahsogihvs._acme-challenge.example.org. 300 IN CNAME (
     example-org.validation.region2.example.net. )
 </pre><a href="#section-3.2-6" class="pilcrow">¶</a>
 </div>
-<p id="section-3.2-7">Each ACME client then provisions its <code>TXT</code> record at its own CNAME target, independently of the other.<a href="#section-3.2-7" class="pilcrow">¶</a></p>
+<p id="section-3.2-7">Each ACME client then provisions its <code>TXT</code> resource record at its own CNAME target, independently of the other.<a href="#section-3.2-7" class="pilcrow">¶</a></p>
 <p id="section-3.2-8">Example response to the ACME server:<a href="#section-3.2-8" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.2-9">
 <pre>
@@ -1586,7 +1586,7 @@ Since their value is derived from a single-use challenge <code>token</code>, the
 stale resource records do not affect security, so de-provisioning is not strictly required; an ACME client can, e.g.,
 remove them later in batches, or retry removal after an error asynchronously.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
 <p id="section-3.3-6">Multiple challenges can share the same validation domain name, e.g., when the same ACME account requests a certificate
-for both a domain name and its wildcard. In this case, the ACME client provisions one <code>TXT</code> record per challenge and
+for both a domain name and its wildcard. In this case, the ACME client provisions one <code>TXT</code> resource record per challenge and
 removes only the record for the completed challenge, since removing all <code>TXT</code> records at the validation domain name
 would cause the remaining validations to fail.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
 <p id="section-3.3-7">Resource records not provisioned for a specific challenge, such as a <code>CNAME</code> record delegating the validation domain
@@ -1599,7 +1599,7 @@ name, are not affected by this recommendation.<a href="#section-3.3-7" class="pi
 <a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-errors" class="section-name selfRef">Errors</a>
         </h3>
 <p id="section-3.4-1">Errors encountered during challenge validation are reported as described in <span>[<a href="#RFC8555" class="cite xref">RFC8555</a>], <a href="https://rfc-editor.org/rfc/rfc8555#section-6.7" class="relref">Section 6.7</a></span>.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4-2">If the ACME server is unable to find a <code>TXT</code> record for the validation domain name, it <span class="bcp14">SHOULD</span> include the account URL it used to construct the validation domain name in the problem document. ACME clients <span class="bcp14">MUST NOT</span> use or rely on the presence of this field to construct the validation domain name.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">If the ACME server is unable to find a <code>TXT</code> resource record for the validation domain name, it <span class="bcp14">SHOULD</span> include the account URL it used to construct the validation domain name in the problem document. ACME clients <span class="bcp14">MUST NOT</span> use or rely on the presence of this field to construct the validation domain name.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 <p id="section-3.4-3">Including the account URL is intended solely to assist operators in troubleshooting when the validation domain name they provisioned does not match the one computed by the ACME server. As it is not required for validation, an ACME server can omit it, e.g., to avoid ACME client reliance on its presence and prevent ossification.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
