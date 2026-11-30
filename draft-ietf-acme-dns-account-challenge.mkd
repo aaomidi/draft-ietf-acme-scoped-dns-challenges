@@ -129,7 +129,7 @@ To fulfill the "dns-account-01" challenge, an ACME client performs the following
 
    - Respond to the ACME server with an empty object ({}) to acknowledge that the challenge can be validated by the ACME server
 
-Below is provided an example DNS record for domain `example.org` with account URL `https://example.com/acme/acct/ExampleAccount`:
+Below is an example DNS record for domain `example.org` with account URL `https://example.com/acme/acct/ExampleAccount`:
 
 ~~~
 _ujmmovf2vn55tgye._acme-challenge.example.org. 300 IN TXT (
