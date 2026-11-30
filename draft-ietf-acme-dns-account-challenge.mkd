@@ -122,6 +122,7 @@ To fulfill the "dns-account-01" challenge, an ACME client performs the following
      - base32 is the operation defined in {{!RFC4648}} and its use throughout this document is case-insensitive
      - ACCOUNT_URL is defined in {{Section 7.3 of !RFC8555}} as the value in the `Location` header field. It is used exactly as supplied by the ACME server in the `Location` header field, which is the same string the ACME client carries in the JWS `kid` field. The SHA-256 operation is computed over the octets of this string, without any normalization, decoding, or case folding.
      - The `||` operator indicates concatenation of strings
+     - The domain name being validated is the value of the `identifier` field of the authorization object containing this challenge. For wildcard authorizations, this value does not include the "\*." prefix ({{Section 7.1.4 of !RFC8555}}).
 
    - Provision a DNS `TXT` record under the constructed validation domain name, containing the base64url encoding (per {{Section 5 of !RFC4648}}, without padding) of the SHA-256 digest computed in step 1.
 
@@ -150,7 +151,7 @@ Each ACME client then provisions its `TXT` resource record at its own CNAME targ
 Example response to the ACME server:
 
 ~~~
-POST /acme/chall/Rg5dV14Gh1Q HTTP/1.1
+POST /acme/chall/i00MGYwLWIx HTTP/1.1
 Host: example.com
 Content-Type: application/jose+json
 
@@ -159,7 +160,7 @@ Content-Type: application/jose+json
     "alg": "ES256",
     "kid": "https://example.com/acme/acct/ExampleAccount",
     "nonce": "SS2sSl1PtspvFZ08kNtzKd",
-    "url": "https://example.com/acme/chall/Rg5dV14Gh1Q"
+    "url": "https://example.com/acme/chall/i00MGYwLWIx"
   }),
   "payload": base64url({}),
   "signature": "Q1bURgJoEslbD1c5...3pYdSMLio57mQNN4"
