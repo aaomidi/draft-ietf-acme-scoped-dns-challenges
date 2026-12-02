@@ -229,12 +229,6 @@ The first 10 bytes were picked as a tradeoff: the value needs to be short enough
 
 A collision between account labels has no security implications. The `TXT` record value is derived from the key authorization, which is bound to the account key ({{!RFC8555, Section 8.1}}), so a record provisioned for one ACME account cannot satisfy a challenge for another, regardless of whether their account labels collide. The operational effect of a collision is discussed in {{implementation-considerations}}.
 
-## Monitoring
-
-With `dns-account-01`, validation records are located at per-account names below `_acme-challenge.<domain>`. DNS provides no general mechanism for listing the names below a given name, so these records cannot be found without knowing the corresponding account URL, except where the zone contents are otherwise available, e.g., through zone transfers or DNSSEC NSEC records. This is an inherent consequence of using per-account labels, and is also what makes these names harder to scan ({{Section 9.8 of ?I-D.ietf-dnsop-domain-verification-techniques}}). Domain owners who wish to detect unexpected validation records therefore need to inspect the contents of their zone directly, e.g., through their DNS provider, rather than query for them.
-
-This does not affect the detection of validations based on DNS responses forged on-path to the ACME server, as such responses do not cause any records to appear in the zone and were therefore not detectable by querying `_acme-challenge.<domain>` with `dns-01` either. Domain owners can additionally restrict which ACME accounts and validation methods are permitted to obtain certificates using the CAA `accounturi` and `validationmethods` parameters {{?RFC8657}}.
-
 ## Privacy
 
 It may be possible to correlate ownership of domain names due to the leakage of the account label. As noted in {{Section 9.8 of I-D.ietf-dnsop-domain-verification-techniques}} and {{Section 10 of I-D.ietf-dnsop-domain-verification-techniques}}, validation records are public information, as are CAA records containing the `accounturi` parameter {{RFC8657}}. Operators that are concerned about this possibility can use separate ACME accounts.
