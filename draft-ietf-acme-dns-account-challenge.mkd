@@ -215,9 +215,13 @@ If the account labels of two ACME accounts collide (see {{security-consideration
 
 # Security Considerations
 
+## Relation to RFC 8555
+
 The same security considerations apply for the integrity of authorizations ({{!RFC8555, Section 10.2}}) and DNS security ({{!RFC8555, Section 11.2}}) as in the original specification for `dns-01`.
 
 To allow for seamless account key rollover without the label changing, the dynamic part of the label depends on the ACME account and not the account key. This allows for long-lived labels, without the security considerations of keeping the account key static.
+
+## Requirements of the Account Label
 
 In terms of the construction of the account label prepended to the domain name, there is no need for a cryptographic hash. The goal is to simply create a long-lived and statistically distinct label of minimal size. SHA-256 was chosen due to its existing use in the `dns-01` challenge ({{!RFC8555, Section 8.1}}).
 
@@ -225,9 +229,13 @@ The first 10 bytes were picked as a tradeoff: the value needs to be short enough
 
 A collision between account labels has no security implications. The `TXT` record value is derived from the key authorization, which is bound to the account key ({{!RFC8555, Section 8.1}}), so a record provisioned for one ACME account cannot satisfy a challenge for another, regardless of whether their account labels collide. The operational effect of a collision is discussed in {{implementation-considerations}}.
 
+## Monitoring
+
 With `dns-account-01`, validation records are located at per-account names below `_acme-challenge.<domain>`. DNS provides no general mechanism for listing the names below a given name, so these records cannot be found without knowing the corresponding account URL, except where the zone contents are otherwise available, e.g., through zone transfers or DNSSEC NSEC records. This is an inherent consequence of using per-account labels, and is also what makes these names harder to scan ({{Section 9.8 of ?I-D.ietf-dnsop-domain-verification-techniques}}). Domain owners who wish to detect unexpected validation records therefore need to inspect the contents of their zone directly, e.g., through their DNS provider, rather than query for them.
 
 This does not affect the detection of validations based on DNS responses forged on-path to the ACME server, as such responses do not cause any records to appear in the zone and were therefore not detectable by querying `_acme-challenge.<domain>` with `dns-01` either. Domain owners can additionally restrict which ACME accounts and validation methods are permitted to obtain certificates using the CAA `accounturi` and `validationmethods` parameters {{?RFC8657}}.
+
+## Privacy
 
 The account label is derived only from the ACME account URL and is therefore identical for every domain name validated using the same ACME account. As a result, validation records can be used to link domain names that use the same ACME account. Doing so requires both the account label and a list of candidate domain names. As validation domain names cannot be discovered through DNS queries, the account label has to be obtained in another way, e.g., from passive DNS data, from a zone whose contents are available, or by computing it from a known account URL. Lists of candidate domain names are readily available, e.g., from Certificate Transparency logs, but each combination of account label and candidate domain name has to be queried individually, so the number of DNS queries required is the product of the number of account labels and the number of candidate domain names. A query only reveals a link while a record for that ACME account is present at the validation domain name, which is typically the case for records that remain in place, such as delegation `CNAME` records or `TXT` records that were not de-provisioned, but only briefly for `TXT` records that are de-provisioned after validation.
 
