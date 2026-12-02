@@ -54,11 +54,6 @@ informative:
     target: https://www.iana.org/assignments/acme#acme-validation-methods
     author:
       org: IANA
-  STATIC-CT-API:
-    title: "The Static Certificate Transparency API"
-    target: https://c2sp.org/static-ct-api
-    author:
-      org: C2SP
 
 --- abstract
 
@@ -232,7 +227,7 @@ A collision between account labels has no security implications. The `TXT` recor
 
 With `dns-01`, all validation records for a domain name are located at a single, well-known name, `_acme-challenge.<domain>`, which domain owners and third parties can query to detect unexpected validation records. With `dns-account-01`, validation records are located at per-account names below `_acme-challenge.<domain>`. DNS provides no general mechanism for listing the names below a given name, so these records cannot be found without knowing the corresponding account URL, except where the zone contents are otherwise available, e.g., through zone transfers or DNSSEC NSEC records. This is an inherent consequence of using per-account labels, and is also what makes these names harder to scan ({{Section 9.8 of ?I-D.ietf-dnsop-domain-verification-techniques}}). Domain owners who wish to detect unexpected validation records therefore need to inspect the contents of their zone directly, e.g., through their DNS provider, rather than query for them.
 
-This does not affect the detection of validations based on DNS responses forged on-path to the ACME server, as such responses do not cause any records to appear in the zone and were therefore not detectable by querying `_acme-challenge.<domain>` with `dns-01` either. Certificate Transparency ({{STATIC-CT-API}}, {{?RFC6962}}) remains the primary mechanism for detecting unexpected certificate issuance. Domain owners can additionally restrict which ACME accounts and validation methods are permitted to obtain certificates using the CAA `accounturi` and `validationmethods` parameters {{?RFC8657}}.
+This does not affect the detection of validations based on DNS responses forged on-path to the ACME server, as such responses do not cause any records to appear in the zone and were therefore not detectable by querying `_acme-challenge.<domain>` with `dns-01` either. Domain owners can additionally restrict which ACME accounts and validation methods are permitted to obtain certificates using the CAA `accounturi` and `validationmethods` parameters {{?RFC8657}}.
 
 The account label is derived only from the ACME account URL and is therefore identical for every domain name validated using the same ACME account. As a result, validation records can be used to link domain names that use the same ACME account. Doing so requires both the account label and a list of candidate domain names. As validation domain names cannot be discovered through DNS queries, the account label has to be obtained in another way, e.g., from passive DNS data, from a zone whose contents are available, or by computing it from a known account URL. Lists of candidate domain names are readily available, e.g., from Certificate Transparency logs, but each combination of account label and candidate domain name has to be queried individually, so the number of DNS queries required is the product of the number of account labels and the number of candidate domain names. A query only reveals a link while a record for that ACME account is present at the validation domain name, which is typically the case for records that remain in place, such as delegation `CNAME` records or `TXT` records that were not de-provisioned, but only briefly for `TXT` records that are de-provisioned after validation.
 
