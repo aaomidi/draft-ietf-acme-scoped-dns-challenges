@@ -233,8 +233,6 @@ The account label is derived only from the ACME account URL and is therefore ide
 
 The account label is an unkeyed hash and does not conceal the account URL. Some ACME servers assign account URLs from a small or predictable space, such as sequential integers, and account URLs can be published deliberately, e.g., in the CAA `accounturi` parameter {{RFC8657}}. In such cases, the account label can be computed from the account URL, and an observed account label can be mapped back to the account URL and the ACME server. As noted in {{Section 9.8 of I-D.ietf-dnsop-domain-verification-techniques}} and {{Section 10 of I-D.ietf-dnsop-domain-verification-techniques}}, validation records are public information. Domain owners that do not want their domain names to be linkable through their validation records can use separate ACME accounts for them.
 
-A `CNAME` record delegating a validation domain name remains effective until the domain owner removes it. The ACME client it delegates to can continue to complete challenges, and therefore obtain certificates for the domain name, for as long as the record is in place, even after the domain owner has stopped using that ACME client. With `dns-01`, delegating validation to a new ACME client replaces the single `_acme-challenge` `CNAME` record, which implicitly ends the previous delegation. With `dns-account-01`, delegations to additional ACME clients are added alongside existing ones, so delegations that are no longer needed are not removed implicitly and can accumulate.
-
 Domain owners should follow {{Section 7 of I-D.ietf-dnsop-domain-verification-techniques}} and delete delegations when no longer necessary.
 
 # IANA Considerations
