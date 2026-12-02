@@ -225,7 +225,7 @@ The first 10 bytes were picked as a tradeoff: the value needs to be short enough
 
 ## ACME Validation Method
 
-The "ACME Validation Methods" registry {{IANA-ACME-VALIDATION-METHODS}} is to be updated to include the following entries:
+The "ACME Validation Methods" registry {{IANA-ACME-VALIDATION-METHODS}} is to be updated to include the following entry:
 
 ~~~
 label: dns-account-01
