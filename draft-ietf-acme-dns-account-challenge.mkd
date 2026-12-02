@@ -146,7 +146,7 @@ _irn4jvgahsogihvs._acme-challenge.example.org. 300 IN CNAME (
     example-org.validation.region2.example.net. )
 ~~~
 
-Each ACME client then provisions its `TXT` resource record at its own CNAME target, independently of the other.
+Each ACME client then provisions its `TXT` resource record at its own CNAME target, independently of the other. Domain owners should follow {{Section 7 of I-D.ietf-dnsop-domain-verification-techniques}} and delete delegations when no longer necessary.
 
 Example response to the ACME server:
 
@@ -199,7 +199,7 @@ name, are not affected by this recommendation.
 
 Errors encountered during challenge validation are reported as described in {{!RFC8555, Section 6.7}}.
 
-If the ACME server is unable to find a `TXT` resource record for the validation domain name, it SHOULD include the account URL it used to construct the validation domain name in the problem document. ACME clients MUST NOT use or rely on the presence of this field to construct the validation domain name.
+If the ACME server is unable to find a `TXT` resource record for the validation domain name, it SHOULD include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{!RFC9457, Section 3.1.4}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
 
 Including the account URL is intended solely to assist operators in troubleshooting when the validation domain name they provisioned does not match the one computed by the ACME server. As it is not required for validation, an ACME server can omit it, e.g., to avoid ACME client reliance on its presence and prevent ossification.
 
@@ -211,15 +211,27 @@ Such a change, e.g., to the ACME server hostname due to a service migration, may
 
 The two labels prepended to the domain name being validated add 34 octets to its length in DNS wire format, including their length octets. The complete validation domain name MUST NOT exceed the 255-octet limit of {{!RFC1035, Section 2.3.4}}. Since this added length does not depend on the account, the ACME server can determine whether the limit would be exceeded when it creates an authorization. The ACME server MUST NOT offer the `dns-account-01` challenge for an identifier whose validation domain name would exceed this limit as the challenge cannot be completed. ACME clients can use a different challenge type for such identifiers.
 
+If the account labels of two ACME accounts collide (see {{security-considerations}}), both ACME clients can still provision `TXT` records at the same validation domain name, as described in {{server-validation}}. If the account labels of two ACME accounts collide and the operator needs to delegate validation via a `CNAME`, a separate, new ACME account should be created and used to grant a new account label. Collisions are further discussed in {{security-considerations}}.
+
 # Security Considerations
+
+## Relation to RFC 8555
 
 The same security considerations apply for the integrity of authorizations ({{!RFC8555, Section 10.2}}) and DNS security ({{!RFC8555, Section 11.2}}) as in the original specification for `dns-01`.
 
 To allow for seamless account key rollover without the label changing, the dynamic part of the label depends on the ACME account and not the account key. This allows for long-lived labels, without the security considerations of keeping the account key static.
 
+## Requirements of the Account Label
+
 In terms of the construction of the account label prepended to the domain name, there is no need for a cryptographic hash. The goal is to simply create a long-lived and statistically distinct label of minimal size. SHA-256 was chosen due to its existing use in the `dns-01` challenge ({{!RFC8555, Section 8.1}}).
 
 The first 10 bytes were picked as a tradeoff: the value needs to be short enough to stay lower than the size limits for DNS ({{!RFC1035, Section 2.3.4}}), long enough to provide sufficient probability of collision avoidance across ACME accounts, and just the right size to have Base32 require no padding. As the algorithm is used for a uniform distribution of inputs, and not for integrity, we do not consider the trimming a security issue. The length of the complete validation domain name is discussed in {{implementation-considerations}}.
+
+A collision between account labels has no security implications. The `TXT` record value is derived from the key authorization, which is bound to the account key ({{!RFC8555, Section 8.1}}), so a record provisioned for one ACME account cannot satisfy a challenge for another, regardless of whether their account labels collide. The operational effect of a collision is discussed in {{implementation-considerations}}.
+
+## Privacy
+
+It may be possible to correlate ownership of domain names due to the leakage of the account label. As noted in {{Section 9.8 of I-D.ietf-dnsop-domain-verification-techniques}} and {{Section 10 of I-D.ietf-dnsop-domain-verification-techniques}}, validation records are public information, as are CAA records containing the `accounturi` parameter {{RFC8657}}. Operators that are concerned about this possibility can use separate ACME accounts.
 
 # IANA Considerations
 
@@ -237,5 +249,3 @@ Reference: This document
 
 --- back
 
-# Acknowledgments
-{:numbered="false"}
