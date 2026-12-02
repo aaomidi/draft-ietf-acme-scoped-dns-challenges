@@ -260,5 +260,3 @@ Reference: This document
 
 --- back
 
-# Acknowledgments
-{:numbered="false"}
