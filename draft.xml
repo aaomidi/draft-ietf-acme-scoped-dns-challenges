@@ -47,7 +47,7 @@
       </address>
     </author>
 
-    <date year="2026" month="November" day="30"/>
+    <date year="2026" month="December" day="02"/>
 
     <area>Security</area>
     <workgroup>Automated Certificate Management Environment</workgroup>
@@ -269,7 +269,7 @@ name, are not affected by this recommendation.</t>
 
 <section anchor="acme-validation-method"><name>ACME Validation Method</name>
 
-<t>The "ACME Validation Methods" registry <xref target="IANA-ACME-VALIDATION-METHODS"/> is to be updated to include the following entries:</t>
+<t>The "ACME Validation Methods" registry <xref target="IANA-ACME-VALIDATION-METHODS"/> is to be updated to include the following entry:</t>
 
 <figure><artwork><![CDATA[
 label: dns-account-01
@@ -541,8 +541,8 @@ UOQCfwlE98kogxLCK6idEEW6NBl/+kP+z8aADrHzBI7udkl0wayuPQGcfAy+
 dgQcrcDdoBFDJ2vKJuCf5XRWXxmziVS55vZvbfnHh84CdQ7B3K2M3sLNXA5R
 wBGUL6J46+fKa6FnM+7UrN2DYjLbnY9w3uifDm5YINI2qaz1KaduMfte2/Eo
 9fyEfnS2Bp2QFWz+GRwb1NbfyAm85rBYrPnw4alf3H386NwJrKuau94p08pQ
-m64ObNPTyrobCXKlgWhHsagJCj3+1QF8H+HiA3EXvVYUUhI1EK1mdy6u08+j
-8DcSKI1hfYFJjXbRh0FezUaY+v+tM5aZVZ2P0f8CSdQht2M9AAA=
+m64ObNNbuvsIcqSBaMewqAkJPf7NAXwf4dIDcRe9VhRQEjUQrVZ3Lq3Tj6Pw
+FxIoi2F9fUltdtGHQV7NRpj4/60zlplVnY/R/wJkHOdvYT0AAA==
 
 -->
 
