@@ -193,7 +193,7 @@ removes only the record for the completed challenge, since removing all `TXT` re
 would cause the remaining validations to fail.
 
 Resource records not provisioned for a specific challenge, such as a `CNAME` record delegating the validation domain
-name, are not affected by this recommendation. Considerations for removing such records are discussed in {{security-considerations}}.
+name, are not affected by this recommendation.
 
 ## Errors
 
