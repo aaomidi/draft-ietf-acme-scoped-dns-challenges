@@ -199,7 +199,7 @@ name, are not affected by this recommendation.
 
 Errors encountered during challenge validation are reported as described in {{!RFC8555, Section 6.7}}.
 
-If the ACME server is unable to find a `TXT` resource record for the validation domain name, it SHOULD include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{!RFC9457, Section 3.1.4}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
+If the ACME server is unable to find a `TXT` resource record for the validation domain name, it should include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{!RFC9457, Section 3.1.4}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
 
 Including the account URL is intended solely to assist operators in troubleshooting when the validation domain name they provisioned does not match the one computed by the ACME server. As it is not required for validation, an ACME server can omit it, e.g., to avoid ACME client reliance on its presence and prevent ossification.
 
