@@ -57,7 +57,7 @@ informative:
 
 --- abstract
 
-This document outlines a new DNS-based challenge type for the Automated Certificate Management Environment (ACME) protocol that enables multiple independent systems to authorize a single domain name concurrently. By adding a unique label to the DNS validation record name, the `dns-account-01` challenge avoids CNAME delegation conflicts inherent to the `dns-01` challenge type. This is particularly valuable for multi-region or multi-cloud deployments that wish to rely upon DNS-based domain control validation and need to independently obtain certificates for the same domain.
+This document specifies a new DNS-based challenge type for the Automated Certificate Management Environment (ACME) protocol that enables multiple independent systems to authorize a single domain name concurrently. By adding a unique label to the DNS validation record name, the `dns-account-01` challenge avoids `CNAME` delegation conflicts inherent to the `dns-01` challenge type. This is particularly valuable for multi-region or multi-cloud deployments that wish to rely upon DNS-based domain control validation and need to independently obtain certificates for the same domain.
 
 --- middle
 
@@ -67,7 +67,7 @@ The `dns-01` challenge specified in {{Section 8.4 of !RFC8555}} uses a single DN
 
 This limitation becomes particularly problematic in some deployments. For example, in multi-region deployments, separate availability zones serve the same content while avoiding cross-zone dependencies. These zones need to independently obtain and manage certificates for the same domain name. Similarly, during zero-downtime migrations, two different infrastructure setups may coexist for extended periods, with both requiring access to valid certificates. Other use cases include multi-CDN deployments and the provision of backup certificates for use when an active certificate must be quickly revoked.
 
-This document specifies a new challenge type: `dns-account-01`, which addresses these operational needs. The `dns-account-01` challenge incorporates the ACME account URL into the DNS validation record name, allowing multiple independent ACME clients to perform domain validation concurrently. Since these authorization labels depend on the ACME account URL ({{!RFC8555, Section 7.3}}), operators can generate and configure the necessary DNS records in advance.
+This document specifies a new challenge type: `dns-account-01`, which addresses these operational needs. The `dns-account-01` challenge incorporates the ACME account URL ({{Section 7.3 of !RFC8555}}) into the DNS validation record name, allowing multiple independent ACME clients to perform domain validation concurrently. Since these authorization labels depend on the ACME account URL, operators can generate and configure the necessary DNS records in advance.
 
 This document does not deprecate the `dns-01` challenge specified in {{!RFC8555}}. The ability to complete the `dns-account-01` challenge requires ACME server operators to deploy new code, making adoption of this challenge an opt-in process.
 
@@ -82,7 +82,7 @@ The `dns-account-01` challenge allows an ACME client to prove control of a domai
 
 
 ## Challenge Definition
-The challenge object contains the following fields:
+The ACME challenge object is a JSON object ({{Section 8 of !RFC8555}}) containing the following fields:
 
 * type (required, string): The string "dns-account-01".
 * token (required, string): A random value that uniquely identifies the challenge. This value MUST have at least 128 bits of entropy. It MUST NOT contain any characters outside the base64url alphabet ({{Section 5 of !RFC4648}}), including padding characters ("="). See {{!RFC9846, Appendix C.1}} for information on additional requirements for secure randomness.
@@ -180,12 +180,7 @@ Upon receiving the challenge response, the ACME server:
 
 The validation succeeds only if all verifications pass. The ACME server MUST mark the challenge as invalid if any verification fails.
 
-The ACME client SHOULD de-provision the resource record(s) provisioned for this challenge once the challenge is complete, i.e., once the "status" field of the challenge has the value "valid" or "invalid".
-
-Resource records left in place accumulate at the validation domain name over time and increase the DNS response size.
-Since their value is derived from a single-use challenge `token`, they cannot satisfy any future challenge. Therefore
-stale resource records do not affect security, so de-provisioning is not strictly required; an ACME client can, e.g.,
-remove them later in batches, or retry removal after an error asynchronously.
+The ACME client SHOULD de-provision the resource record(s) provisioned for this challenge once the challenge is complete, i.e., once the "status" field of the challenge has the value "valid" or "invalid". Resource records left in place accumulate at the validation domain name over time and increase the DNS response size. Since their value is derived from a single-use challenge `token`, they cannot satisfy any future challenge. Therefore stale resource records do not affect security, so de-provisioning is not strictly required; an ACME client can, e.g., remove them later in batches, or retry removal after an error asynchronously.
 
 Multiple challenges can share the same validation domain name, e.g., when the same ACME account requests a certificate
 for both a domain name and its wildcard. In this case, the ACME client provisions one `TXT` resource record per challenge and
@@ -199,13 +194,13 @@ name, are not affected by this recommendation.
 
 Errors encountered during challenge validation are reported as described in {{!RFC8555, Section 6.7}}.
 
-If the ACME server is unable to find a `TXT` resource record for the validation domain name, it SHOULD include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{!RFC9457, Section 3.1.4}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
+If the ACME server is unable to find a `TXT` resource record for the validation domain name, it should include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{!RFC9457, Section 3.1.4}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
 
 Including the account URL is intended solely to assist operators in troubleshooting when the validation domain name they provisioned does not match the one computed by the ACME server. As it is not required for validation, an ACME server can omit it, e.g., to avoid ACME client reliance on its presence and prevent ossification.
 
 ## Validation Domain Name Requirements
 
-As this challenge creates a strong dependency on the `kid` account identifier, the ACME server SHOULD ensure that the account identifier is not changed during the lifetime of the account. The account identifier is the entire account URL, including the ACME endpoint domain name, port, scheme, and full HTTP path. The ACME client and ACME server MUST compute the validation domain name from the same unmodified account URL string, as supplied in the `Location` header field and carried in the JWS `kid` field. The ACME server MUST NOT apply URL normalization differently in the `Location` header field and while validating challenges.
+As this challenge creates a strong dependency on the `kid` account identifier, the ACME server should ensure that the account identifier is not changed during the lifetime of the account to avoid having its ACME clients re-provision all of their DNS resource records. The account identifier is the entire account URL, including the ACME endpoint domain name, port, scheme, and full HTTP path. The ACME client and ACME server MUST compute the validation domain name from the same unmodified account URL string, as supplied in the `Location` header field and carried in the JWS `kid` field. The ACME server MUST NOT apply URL normalization differently in the `Location` header field and while validating challenges.
 
 Such a change, e.g., to the ACME server hostname due to a service migration, may sometimes be operationally necessary. However, it invalidates all validation domain names previously provisioned by ACME clients, which would then need to be recomputed and re-provisioned. An ACME server making such a change SHOULD continue to accept requests whose `kid` contains previously issued account URLs, so that existing DNS records remain valid.
 
