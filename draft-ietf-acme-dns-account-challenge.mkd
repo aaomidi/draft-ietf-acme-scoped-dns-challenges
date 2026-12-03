@@ -82,7 +82,7 @@ The `dns-account-01` challenge allows an ACME client to prove control of a domai
 
 
 ## Challenge Definition
-The challenge object contains the following fields:
+The ACME challenge object ({{Section 8 of !RFC8555}}) contains the following fields:
 
 * type (required, string): The string "dns-account-01".
 * token (required, string): A random value that uniquely identifies the challenge. This value MUST have at least 128 bits of entropy. It MUST NOT contain any characters outside the base64url alphabet ({{Section 5 of !RFC4648}}), including padding characters ("="). See {{!RFC9846, Appendix C.1}} for information on additional requirements for secure randomness.
