@@ -119,7 +119,7 @@ To fulfill the "dns-account-01" challenge, an ACME client performs the following
 
      - SHA-256 is the SHA hashing operation defined in {{FIPS180-4}}
      - `[0:10]` is the operation that selects the first ten bytes (bytes 0 through 9 inclusive) from the previous SHA-256 operation
-     - base32 is the operation defined in {{!RFC4648}} and its use throughout this document is case-insensitive
+     - base32 is the operation defined in {{Section 6 of !RFC4648}} and its use throughout this document is case-insensitive
      - ACCOUNT_URL is defined in {{Section 7.3 of !RFC8555}} as the value in the `Location` header field. It is used exactly as supplied by the ACME server in the `Location` header field, which is the same string the ACME client carries in the JWS `kid` field. The SHA-256 operation is computed over the octets of this string, without any normalization, decoding, or case folding.
      - The `||` operator indicates concatenation of strings
      - The domain name being validated is the value of the `identifier` field of the authorization object containing this challenge. For wildcard authorizations, this value does not include the "\*." prefix ({{Section 7.1.4 of !RFC8555}}).
