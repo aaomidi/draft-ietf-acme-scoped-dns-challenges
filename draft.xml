@@ -47,7 +47,7 @@
       </address>
     </author>
 
-    <date year="2026" month="December" day="02"/>
+    <date year="2026" month="December" day="03"/>
 
     <area>Security</area>
     <workgroup>Automated Certificate Management Environment</workgroup>
@@ -93,7 +93,7 @@
 
 <t>This limitation becomes particularly problematic in some deployments. For example, in multi-region deployments, separate availability zones serve the same content while avoiding cross-zone dependencies. These zones need to independently obtain and manage certificates for the same domain name. Similarly, during zero-downtime migrations, two different infrastructure setups may coexist for extended periods, with both requiring access to valid certificates. Other use cases include multi-CDN deployments and the provision of backup certificates for use when an active certificate must be quickly revoked.</t>
 
-<t>This document specifies a new challenge type: <spanx style="verb">dns-account-01</spanx>, which addresses these operational needs. The <spanx style="verb">dns-account-01</spanx> challenge incorporates the ACME account URL into the DNS validation record name, allowing multiple independent ACME clients to perform domain validation concurrently. Since these authorization labels depend on the ACME account KID (<xref section="7.3" sectionFormat="comma" target="RFC8555"/>), operators can generate and configure the necessary DNS records in advance.</t>
+<t>This document specifies a new challenge type: <spanx style="verb">dns-account-01</spanx>, which addresses these operational needs. The <spanx style="verb">dns-account-01</spanx> challenge incorporates the ACME account URL into the DNS validation record name, allowing multiple independent ACME clients to perform domain validation concurrently. Since these authorization labels depend on the ACME account URL (<xref section="7.3" sectionFormat="comma" target="RFC8555"/>), operators can generate and configure the necessary DNS records in advance.</t>
 
 <t>This document does not deprecate the <spanx style="verb">dns-01</spanx> challenge specified in <xref target="RFC8555"/>. The ability to complete the <spanx style="verb">dns-account-01</spanx> challenge requires ACME server operators to deploy new code, making adoption of this challenge an opt-in process.</t>
 
@@ -118,7 +118,7 @@ appear in all capitals, as shown here.</t>
 
 <t><list style="symbols">
   <t>type (required, string): The string "dns-account-01".</t>
-  <t>token (required, string): A random value that uniquely identifies the challenge. This value <bcp14>MUST</bcp14> have at least 128 bits of entropy. It <bcp14>MUST NOT</bcp14> contain any characters outside the base64url alphabet, including padding characters ("="). See <xref section="C.1" sectionFormat="comma" target="RFC9846"/> for information on additional requirements for secure randomness.</t>
+  <t>token (required, string): A random value that uniquely identifies the challenge. This value <bcp14>MUST</bcp14> have at least 128 bits of entropy. It <bcp14>MUST NOT</bcp14> contain any characters outside the base64url alphabet (<xref section="5" sectionFormat="of" target="RFC4648"/>), including padding characters ("="). See <xref section="C.1" sectionFormat="comma" target="RFC9846"/> for information on additional requirements for secure randomness.</t>
   <t>url (required, string): The URL to which a response can be posted, as defined in <xref section="8" sectionFormat="comma" target="RFC8555"/>.</t>
   <t>status (required, string): The status of this challenge, as defined in <xref section="8" sectionFormat="comma" target="RFC8555"/>. Possible values are "pending", "processing", "valid", and "invalid" (see <xref section="7.1.6" sectionFormat="comma" target="RFC8555"/>).</t>
   <t>validated (optional, string): The time at which the ACME server validated this challenge, as defined in <xref section="8" sectionFormat="comma" target="RFC8555"/>.</t>
@@ -182,7 +182,7 @@ _irn4jvgahsogihvs._acme-challenge.example.org. 300 IN CNAME (
     example-org.validation.region2.example.net. )
 ]]></artwork></figure>
 
-<t>Each ACME client then provisions its <spanx style="verb">TXT</spanx> resource record at its own CNAME target, independently of the other.</t>
+<t>Each ACME client then provisions its <spanx style="verb">TXT</spanx> resource record at its own CNAME target, independently of the other. Domain owners should follow <xref section="7" sectionFormat="of" target="I-D.ietf-dnsop-domain-verification-techniques"/> and delete delegations when no longer necessary.</t>
 
 <t>Example response to the ACME server:</t>
 
@@ -239,31 +239,46 @@ name, are not affected by this recommendation.</t>
 
 <t>Errors encountered during challenge validation are reported as described in <xref section="6.7" sectionFormat="comma" target="RFC8555"/>.</t>
 
-<t>If the ACME server is unable to find a <spanx style="verb">TXT</spanx> resource record for the validation domain name, it <bcp14>SHOULD</bcp14> include the account URL it used to construct the validation domain name in the problem document. ACME clients <bcp14>MUST NOT</bcp14> use or rely on the presence of this field to construct the validation domain name.</t>
+<t>If the ACME server is unable to find a <spanx style="verb">TXT</spanx> resource record for the validation domain name, it <bcp14>SHOULD</bcp14> include the account URL it used to construct the validation domain name in the human-readable <spanx style="verb">detail</spanx> field of the problem document (<xref section="3.1.4" sectionFormat="comma" target="RFC9457"/>). ACME clients <bcp14>MUST NOT</bcp14> parse the <spanx style="verb">detail</spanx> field or rely on the presence of the account URL in it to construct the validation domain name.</t>
 
 <t>Including the account URL is intended solely to assist operators in troubleshooting when the validation domain name they provisioned does not match the one computed by the ACME server. As it is not required for validation, an ACME server can omit it, e.g., to avoid ACME client reliance on its presence and prevent ossification.</t>
 
 </section>
 <section anchor="implementation-considerations"><name>Implementation Considerations</name>
 
-<t>As this challenge creates a strong dependency on the <spanx style="verb">kid</spanx> account identifier, the ACME server <bcp14>SHOULD</bcp14> ensure that the account identifier is not changed during the lifetime of the account. This contains the entire URI, including the ACME endpoint domain name, port, scheme, and full HTTP path. The ACME client and ACME server <bcp14>MUST</bcp14> compute the validation domain name from the same unmodified account URL string, as supplied in the <spanx style="verb">Location</spanx> header field and carried in the JWS <spanx style="verb">kid</spanx> field. The ACME server <bcp14>MUST NOT</bcp14> apply URL normalization differently in the <spanx style="verb">Location</spanx> header field and while validating challenges.</t>
+<t>As this challenge creates a strong dependency on the <spanx style="verb">kid</spanx> account identifier, the ACME server <bcp14>SHOULD</bcp14> ensure that the account identifier is not changed during the lifetime of the account. The account identifier is the entire account URL, including the ACME endpoint domain name, port, scheme, and full HTTP path. The ACME client and ACME server <bcp14>MUST</bcp14> compute the validation domain name from the same unmodified account URL string, as supplied in the <spanx style="verb">Location</spanx> header field and carried in the JWS <spanx style="verb">kid</spanx> field. The ACME server <bcp14>MUST NOT</bcp14> apply URL normalization differently in the <spanx style="verb">Location</spanx> header field and while validating challenges.</t>
 
 <t>Such a change, e.g., to the ACME server hostname due to a service migration, may sometimes be operationally necessary. However, it invalidates all validation domain names previously provisioned by ACME clients, which would then need to be recomputed and re-provisioned. An ACME server making such a change <bcp14>SHOULD</bcp14> continue to accept requests whose <spanx style="verb">kid</spanx> contains previously issued account URLs, so that existing DNS records remain valid.</t>
 
 <t>The two labels prepended to the domain name being validated add 34 octets to its length in DNS wire format, including their length octets. The complete validation domain name <bcp14>MUST NOT</bcp14> exceed the 255-octet limit of <xref section="2.3.4" sectionFormat="comma" target="RFC1035"/>. Since this added length does not depend on the account, the ACME server can determine whether the limit would be exceeded when it creates an authorization. The ACME server <bcp14>MUST NOT</bcp14> offer the <spanx style="verb">dns-account-01</spanx> challenge for an identifier whose validation domain name would exceed this limit as the challenge cannot be completed. ACME clients can use a different challenge type for such identifiers.</t>
 
+<t>If the account labels of two ACME accounts collide (see <xref target="security-considerations"/>), both ACME clients can still provision <spanx style="verb">TXT</spanx> records at the same validation domain name, as described in <xref target="server-validation"/>. If the account labels of two ACME accounts collide and the operator needs to delegate validation via a <spanx style="verb">CNAME</spanx>, a separate, new ACME account should be created and used to grant a new account label. Collisions are further discussed in <xref target="security-considerations"/>.</t>
+
 </section>
 </section>
 <section anchor="security-considerations"><name>Security Considerations</name>
+
+<section anchor="relation-to-rfc-8555"><name>Relation to RFC 8555</name>
 
 <t>The same security considerations apply for the integrity of authorizations (<xref section="10.2" sectionFormat="comma" target="RFC8555"/>) and DNS security (<xref section="11.2" sectionFormat="comma" target="RFC8555"/>) as in the original specification for <spanx style="verb">dns-01</spanx>.</t>
 
 <t>To allow for seamless account key rollover without the label changing, the dynamic part of the label depends on the ACME account and not the account key. This allows for long-lived labels, without the security considerations of keeping the account key static.</t>
 
+</section>
+<section anchor="requirements-of-the-account-label"><name>Requirements of the Account Label</name>
+
 <t>In terms of the construction of the account label prepended to the domain name, there is no need for a cryptographic hash. The goal is to simply create a long-lived and statistically distinct label of minimal size. SHA-256 was chosen due to its existing use in the <spanx style="verb">dns-01</spanx> challenge (<xref section="8.1" sectionFormat="comma" target="RFC8555"/>).</t>
 
-<t>The first 10 bytes were picked as a tradeoff: the value needs to be short enough to stay lower than the size limits for DNS (<xref section="2.3.4" sectionFormat="comma" target="RFC1035"/>), long enough to provide sufficient probability of collision avoidance across ACME accounts, and just the right size to have Base32 require no padding. As the algorithm is used for a uniform distribution of inputs, and not for integrity, we do not consider the trimming a security issue. The length of the complete validation domain name is discussed in <xref target="implementation-considerations"/>.</t>
+<t>The first 10 bytes were picked as a tradeoff: the value needs to be short enough to stay lower than the size limits for DNS (<xref section="2.3.4" sectionFormat="comma" target="RFC1035"/>), long enough to provide sufficient probability of collision avoidance across ACME accounts, and just the right size to have base32 require no padding. As the algorithm is used for a uniform distribution of inputs, and not for integrity, the truncation is not a security issue. The length of the complete validation domain name is discussed in <xref target="implementation-considerations"/>.</t>
 
+<t>A collision between account labels has no security implications. The <spanx style="verb">TXT</spanx> record value is derived from the key authorization, which is bound to the account key (<xref section="8.1" sectionFormat="comma" target="RFC8555"/>), so a record provisioned for one ACME account cannot satisfy a challenge for another, regardless of whether their account labels collide. The operational effect of a collision is discussed in <xref target="implementation-considerations"/>.</t>
+
+</section>
+<section anchor="privacy"><name>Privacy</name>
+
+<t>It may be possible to correlate ownership of domain names due to the leakage of the account label. As noted in <xref section="9.8" sectionFormat="of" target="I-D.ietf-dnsop-domain-verification-techniques"/> and <xref section="10" sectionFormat="of" target="I-D.ietf-dnsop-domain-verification-techniques"/>, validation records are public information, as are CAA records containing the <spanx style="verb">accounturi</spanx> parameter <xref target="RFC8657"/>. Operators that are concerned about this possibility can use separate ACME accounts.</t>
+
+</section>
 </section>
 <section anchor="iana-considerations"><name>IANA Considerations</name>
 
@@ -343,6 +358,18 @@ Reference: This document
   <seriesInfo name="RFC" value="8174"/>
   <seriesInfo name="DOI" value="10.17487/RFC8174"/>
 </reference>
+<reference anchor="RFC4648">
+  <front>
+    <title>The Base16, Base32, and Base64 Data Encodings</title>
+    <author fullname="S. Josefsson" initials="S." surname="Josefsson"/>
+    <date month="October" year="2006"/>
+    <abstract>
+      <t>This document describes the commonly used base 64, base 32, and base 16 encoding schemes. It also discusses the use of line-feeds in encoded data, use of padding in encoded data, use of non-alphabet characters in encoded data, use of different encoding alphabets, and canonical encodings. [STANDARDS-TRACK]</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="4648"/>
+  <seriesInfo name="DOI" value="10.17487/RFC4648"/>
+</reference>
 <reference anchor="RFC9846">
   <front>
     <title>The Transport Layer Security (TLS) Protocol Version 1.3</title>
@@ -356,17 +383,20 @@ Reference: This document
   <seriesInfo name="RFC" value="9846"/>
   <seriesInfo name="DOI" value="10.17487/RFC9846"/>
 </reference>
-<reference anchor="RFC4648">
+<reference anchor="RFC9457">
   <front>
-    <title>The Base16, Base32, and Base64 Data Encodings</title>
-    <author fullname="S. Josefsson" initials="S." surname="Josefsson"/>
-    <date month="October" year="2006"/>
+    <title>Problem Details for HTTP APIs</title>
+    <author fullname="M. Nottingham" initials="M." surname="Nottingham"/>
+    <author fullname="E. Wilde" initials="E." surname="Wilde"/>
+    <author fullname="S. Dalal" initials="S." surname="Dalal"/>
+    <date month="July" year="2023"/>
     <abstract>
-      <t>This document describes the commonly used base 64, base 32, and base 16 encoding schemes. It also discusses the use of line-feeds in encoded data, use of padding in encoded data, use of non-alphabet characters in encoded data, use of different encoding alphabets, and canonical encodings. [STANDARDS-TRACK]</t>
+      <t>This document defines a "problem detail" to carry machine-readable details of errors in HTTP response content to avoid the need to define new error response formats for HTTP APIs.</t>
+      <t>This document obsoletes RFC 7807.</t>
     </abstract>
   </front>
-  <seriesInfo name="RFC" value="4648"/>
-  <seriesInfo name="DOI" value="10.17487/RFC4648"/>
+  <seriesInfo name="RFC" value="9457"/>
+  <seriesInfo name="DOI" value="10.17487/RFC9457"/>
 </reference>
 <reference anchor="RFC1035">
   <front>
@@ -399,150 +429,210 @@ Reference: This document
 </reference>
 
 
+
+<reference anchor="I-D.ietf-dnsop-domain-verification-techniques">
+   <front>
+      <title>Domain Control Validation using DNS</title>
+      <author fullname="Shivan Kaul Sahib" initials="S. K." surname="Sahib">
+         <organization>Brave Software</organization>
+      </author>
+      <author fullname="Shumon Huque" initials="S." surname="Huque">
+         <organization>Salesforce</organization>
+      </author>
+      <author fullname="Paul Wouters" initials="P." surname="Wouters">
+         <organization>Aiven</organization>
+      </author>
+      <author fullname="Erik Nygren" initials="E." surname="Nygren">
+         <organization>Akamai Technologies</organization>
+      </author>
+      <author fullname="Tim Wicinski" initials="T." surname="Wicinski">
+         <organization>Cox Communications</organization>
+      </author>
+      <date day="21" month="June" year="2026"/>
+      <abstract>
+	 <t>   Many application services on the Internet need to verify ownership or
+   control of a domain in the Domain Name System (DNS).  The general
+   term for this process is &quot;Domain Control Validation&quot;, and it can be
+   done using a variety of methods such as email, HTTP/HTTPS, or the DNS
+   itself.  This document focuses only on DNS-based methods, which
+   typically involve the Application Service Provider requesting a DNS
+   record with a specific format and content to be visible in the domain
+   to be verified.  There is wide variation in the details of these
+   methods today.  This document provides some best practices to avoid
+   known problems.
+
+	 </t>
+      </abstract>
+   </front>
+   <seriesInfo name="Internet-Draft" value="draft-ietf-dnsop-domain-verification-techniques-13"/>
+   
+</reference>
+<reference anchor="RFC8657">
+  <front>
+    <title>Certification Authority Authorization (CAA) Record Extensions for Account URI and Automatic Certificate Management Environment (ACME) Method Binding</title>
+    <author fullname="H. Landau" initials="H." surname="Landau"/>
+    <date month="November" year="2019"/>
+    <abstract>
+      <t>The Certification Authority Authorization (CAA) DNS record allows a domain to communicate an issuance policy to Certification Authorities (CAs) but only allows a domain to define a policy with CA-level granularity. However, the CAA specification (RFC 8659) also provides facilities for an extension to admit a more granular, CA-specific policy. This specification defines two such parameters: one allowing specific accounts of a CA to be identified by URIs and one allowing specific methods of domain control validation as defined by the Automatic Certificate Management Environment (ACME) protocol to be required.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="8657"/>
+  <seriesInfo name="DOI" value="10.17487/RFC8657"/>
+</reference>
+
+
+
     </references>
 
 </references>
 
 
-<?line 256?>
+<?line 268?>
 
-<section numbered="false" anchor="acknowledgments"><name>Acknowledgments</name>
-
-</section>
 
 
   </back>
 
 <!-- ##markdown-source:
-H4sIAAAAAAAAA61b6XbbxpL+j6foYX6MlCEhUZYchZObG0aSYyVaHEuOr3Ln
-nqgJNMm2QDSDBsTQjvMs8yzzZFNLN9Dgoiwz5/hYXNBbLV99VV3s9XpRqctM
-DURnWJVmJkuVihNVlHqsE3gjLmUuJ2qm8lKc5Y+6MDm93hmeXJ7titOrG3Eh
-RyqDUW91ORX4sRgmiangofNTcTKVWabyiepEcjQq1CMuBM/0YGTv5OXw4uLs
-6puzToRrTUyxHAhbppGtRjNtrTZ5uZzD3s7Pbl9EUWqSXM7gbVrIcdnTqhz3
-ZDJTvTS38ILW7GW4m97+UQQrPYtkoeRA3KikKnS5jBameJgUppoPxJ85bfSg
-ljA0HQhcLtLzYiDKorLlwf7+5/sH0aPKKzWIhHBzv/0GXvPO38KKOp+Ib/Ab
-+HQmdcbTfIX7j00xgU9lkUwHYlqWczvY20tlKctCJg+qiP1De4vJHo7akyNT
-lXu4Foi7GsFc0sx0qveeEkritQDjMjinLZvVeJ44MbO9PzdVJKtyago4dw+m
-FWJcZRnrZ5iXJtcWlQ9iNzl9DYeQuX4vS9AqaDRP1VzBfyDpE1BzoUegkIKe
-VCykVD7kZvQV/4lzVW5YaKYLMYzFNW77r60iYYqv3MFRCOuLfAv/W/GdtKXa
-dJKb3CzGmXxQ4azvcEz8QGO+sv6JzfO/MCXI6sJUD8ZumP8bYyZZa/IxDsi+
-mtAXm+e8KWEGm8kFSudbeP1gFvZhk4jWp7cwdqGtCheIclOAt+hHMvMX569u
-+sf7vcMBjfMAQm6mxEtpp7SBVBap2Ll5ebPboefAruGxg/3+UW//mEfKYqIC
-W0xskcSw8TKemMe9eTXK0C1hn3YvVSXsbm+s53YP1t47hJe5zGia2hCFO99A
-XNEwmYEJWNhfBb5txvWurIC/4lYl09xkZrKMIp2PwxOeD6+GPcKpH4YX56fD
-2/Prq97l2e3L69Ob9qEJ8H6QmU5pRXGpYC+p7Ww832KxiDVADHm0BICbEL5Y
-cu1PyNce66l6M55q2xFxj1HU6/WEHFnEizKKbqdgSoCTFUEYIEWmczBeKXK1
-QLDujaQFyKudmFAKDKoQ5VT9KUz0EWBemNIkJoMJZClULkcZLDirslLPMyV0
-4IF2Ce4ws6I07jj6vYKtWcBHeDKFpXUu0H5FYnIwpQIGZctYfL0UMk0RRaWo
-cv1zpQShPE6E28Yg1IhNFCoBrKaJuvT9fYhf+/374Pjy0WiwhpOrIWgxhTA2
-4TlgA2OwvdLCAaYKN+IXo8nak6AMY0Gih39zCaJLqkwW2RK3VaFESMQklF6h
-JrhC/T7JTJXC2vPMLMkYWJLggVNcs1AwTTWHEY36nKgSRDSQfHB2NOtcwSMw
-MhA9TGFGJY1pFGtrvVuUOU8as0UBGqaACtEn4D+wRlolOD3a10YJ2LlKYFZY
-F5b48AGAgHZzHB+i1/3b6xcnx0dHRx8/isqSNTqVo+K8JfD+Wa879z+RL9QL
-3O/SXt25m/M6qfN0HPqFnINJymQqEoj9JS2X6ZkueQEYvjbLQCh83ktVgnJy
-kJgzB7Bh0EkgYxCtyRUznSTTaBugLwmIMAMzuNF5okJTKtTPlS6UJUnD+VEi
-bG9sqLaLnyymGrZA6+LkuAn1CwChmKuC5MTmbOCthAgGpyrIqBLWdTI1xgbO
-xJtr9GOyR5jH6VsXobPFDjUCIY1gYxjzWqYMUgVDRohMUIrWoM00VhtDHCtg
-z3IGbt/FJ1rmHjzZFVbBzChZ+QiYLkc6A3Im3huEKquKR9VYJdo4Shjkkzl3
-RSBICmNtD0cIb+SJhogL9qBADjzVk46AnjIjZPtdn2AxgWZnmkTRFSnQSdjF
-e1WYXmoWOaoefGZScLAC2FkYkerxmKEDgksBVKAAL8IAaVVZzQEj5RKOx1oe
-k+xK3GSKKtcG7WKBjHpk4D82IoLAJFGWMJRMsrV5IEKw9YKsLJHoamCMWZUq
-p4uT06sW0KAM8Kyg2kdtCZXGYgTEs5qvCwUnXUwVSg42gYEyfAZWgGOMlIB9
-Jg8gZqD65kGl8WpM8lDhg1IbRgdrYN11rgERAJzIsh+hF5EncIxHRbPun8J6
-kIUp5qagE1G4Qydxz4o3ry/giT8QUWA6s0BNbIxxASqQkmCXSCzWQWclxjFs
-8NE2QKJ1Zi4Qf1a3/h3kWTsfPniY7QqPv5/Fzz5+3A1RA3FlonLF3gfzYaDT
-E7RKnDZXaFyyWJIEHD6hL8v0UcIG17SZGvQzU+L24HGcdUuQXAkRTUxgvXkQ
-QCwzCCHhTJv1WQMrCYNwowiOCjOxrbOZmRR0N5OUjMnUzEtn7iWeJyAE8OEc
-cp8cnQKFAUeGKAjJAyR55NwktlMF7FPTew6KkCGKBUmrc/nm5rbT5b/i6ppe
-vz77/s3567NTfH2DWW/9InJP3Ly8fnNx2rxqRp5cX16eXZ3yYPhUtD6KOpfD
-O/gGd9W5foVEdXjRQSGXLU1hvACRjNBcS1WAtpDnSRulyiaQF7Fivj559T//
-3T90Cjro9z+HoO201f/sEN4gBPBqFKz4LWhqGUHgVbIga8kysLQ5hJMMUEwC
-qE8BJAUSKRDnp/9EyfxrIL4YJfP+4ZfuAzxw60Mvs9aHJLP1T9YGsxA3fLRh
-mVqarc9XJN3e7/Cu9d7LPfjwi78j9Ra9/vHfvyQTQvo2PDm5fnN1C4bcFEYC
-UrWFoyLgoNm1KAdiC8C2qlkg2LJskejRsgF2Js+3/7gFr7GmAtrgQQ2HwxB+
-AGwBUhLKAJC5Mm2V3neTEL5aofG8FJkC94NougVaya9zjoENjYdsHNNNJMjb
-pr71szkHd8/BOsHBccnVozPw4rmQJSDdNgUjO6xcYAAisNd2y9JdOLyH+hW+
-hglMUWAEBOIXzr5BwHbDEWB5ioBE9HHvjuVYPEs4Hx/N+okZjoGCQTykI2uQ
-d+lU5cSAQNQOILSKto38Qbvjwszo8RKCdO5mIGtJGQhoV94ECQM/aUw2gD8y
-3sZWzegdxB5vVGwLjRjh0FlqBwABnHfuOAhPgRKWyG52ByQsfiM6bZ/oxDiO
-9rtp4FAUgEpwLD4MnZrNDGBKY3D2Qg9PxgkEDyEUmkpWa6aAsYn+wbEYaVaM
-QnObL8naPWD5k4J3LnFWzMIVBB/IvC2sSYthzvb8sCogNcnmU4jmZdfxMjzk
-3KW2weCdzt86u0AJlHLQ+/nx4fOuGM6RAehfxEncByBG16yrFhjLcsqSHSVy
-AmKeh49aLs6wjHIKbJ8K3NQ2JTivdewLzRqSUMupCUSRuYFkPiV0T9EaVgN7
-w0KOIcbDWuDnZWWf0Dl9vRaR/+gK4hVkBNohSaU4QeqQxPIJRk4Xz9078nkf
-NnXOb8WOrWW+yqT68XPgUngQj0Cp2GEaIbOVs1A6IEsnu3ILgqV/8aSwBVUU
-oNJgefY7tzx/Sw5gEuKYqcufVreykA36gQ22XOMPbyca5j7vW0cCLIh4WAEe
-axbg/b/99lv0gSpZHYSBzmDN07v8LZgnfumrZ24RLlVjLZxW29P7+5ff3C0u
-3p7/4geyMeHY2gDceggf+Pn16dnh9du7w6vbh/Lu3XR2d7O/fze761/cPhxd
-nk7KH29fvLu7/XF29e7H7O72zS+d6CPtu42DL6psrLOM7giiW4MFWHxPglw9
-U0uy7VjuYtUqXIKDzREt+zHyTxc7vwN8H4b4HuHJesETckMM2JgeHCOO7Dax
-4J6kc/970aBOG4Mj/Lutoz0s7nc0m1eOxgNJ6x0cPfcR68OHuoQMSLYtckXR
-QUwB+zVTlRMs6Gw6MY7eHMSZBClnBSvyxSTdZVcu72uNVPhM7ayDyNVe0Yx+
-6ohffyVgf3aw486284Vjdz8Bcn65+8/9QX//X7v4XCdeKWd13Fy9Wi7aejFB
-ALJTYi0+wW07YSA4P8k9r3XvZ2lGEgZYlamkdMalCxA/cA0QDHKoHf6zD18W
-pppMxeccmiyQm8AyQISP2gA8+/3WS/g9sCzWd7AGIIfPDwE1yIYwrmJVwa0N
-MXMlZ0F0hHkhG7MqtxprDn69QNb4WGuZIP1dKT9K622lUt6u7y8M3zHcQ4Ii
-UyyTIU2hMK9pgynCW4K1I0xlqvk8wzQWLGsVTp+e0VcynIyowOSYzoo3wakL
-Yqhuwm/f3oj7B53e+63dBi7VyJo4HvkcJGe4H1IFcIqyiau8IJeWUODIW+hu
-J3NO1wVZQrJMD0EUQfmjy+AHsRc+JSy//npfZ9tYAnGlIixrwItc+gSbV7Th
-2CfczEunxWnva/pWOBH4b9oo12afLNgwwnKNcqGzNMGrqdZgpPUNFazrGr6A
-Roj+X5/GHfSFMZCwndDO+quFbiAKDFKv6tKaJCi7ByZ/73OvKk+dlkJuvi0d
-aR0rpJUqZ4WJHSwWN/s68ntin2uU7jjnrpfiCjrXRoRlXohBog+neRYHce+1
-I4PukPw29SjaYhhYwsRi9mxeLr2Cdj5A2MEkKnnIzSJT6UQFuVC9imOajW2s
-u1wUfY2kAq1GNiykKV6F1wb3nj+YYnLvNhZkqPdbaQY8Ve6d8aeuteHe0Zif
-qnezmXkcHzzmR0flZKlWoT4OFo3Fs/19cX5F2dwOE5IL8/M/krsfjuM4Hs8O
-+rOfb887YpepxtcqkYyPW8Mb15iZ4dMlRph4d7ma5VwUpVlfaQTTORtYrXej
-fuoKZ1jV7PJCFTJpgnAs7bSXJdliHhvmzTRs5ZaAlYC5CZrPX9bGwf9NHbxL
-Voj7voffB/dMfIvRr4fnqoxBTT/pIj989ziRU2smevpo/3/XO1hdj8zirNaz
-LwVhVb4u9VhSiseZdrEHCwFOY7wJvqDurl6RsEkYvEwA13fCblLAdT938n91
-DWnxFm4uXt7evtrrx/3opcH+k0Cx0QnXP3q3dAUgMcJyBN17Z6z6j3cWSR+m
-DJjFlQphEkh8jYA7LpuQ2QS5/dkNgJln/BA2n8whNpiTH5pDKKPs5ObmwN5k
-/VelnT+++HH/+OGqfP9d+tezFBj3cbdLx5HLzMiVw7jvuBQHSTvO/n1/9Ob1
-5FtzZrPRaT85Arx4Nr9Lby4vtDn6bPb91dVhmKLcMPo2fQlR9GbONxlKP67l
-erVquxsUC+nHqzBBgZwNtJMRKwmvnhM0MZrabEwWn8cHwFkPgmSGa+kW0MnV
-ZdZTAAw7HI7splC1MZGgCdMNkx2uTLYFVBnaiHgQ6WJKEHBAXQoudrcYWm2a
-jvU9QbKio1h876qQCN1heU8+lc9Ez2PxQ6t8WJeqEG+bebhK6MtdPqCHBUOu
-OwfL2CpJ8CKNC/t6TGV8rlW6JhwgDnZDPZOKYTNZPKzmiSgevqXE2UAI4Wxi
-LHVmY95GCGeuTp+qXnMviROvgNmO3W1AT6Xu4rZ1mWPcnVp4CWjr+yVAvVjF
-3eYpXzZoU8xm7LSVPrgSEpLkuoAEp3m9Uv4F7YyRRop5JuFT8JIKwipdvz2Z
-uDKBp0ISpko5djM4LsD0xmGx1e9VHNXXh7rw2Q0mRVijdsVe3xrQo8vh+kwu
-5+crHOQISHotbMeOl6SycUV31q2KqQIKDC4WgbyyNb1g/kbUWQI1SUouPOpy
-2RXWtJRK/IFZNuYI5Fy+OPifqyUS2BkQj3gSd6NCzQy3CMyomZHyrhGbO+Us
-hSoLnAoeA5iSY3wE2SGVxaRd5gkknDmks9kSFHbpSU59RL4mtVNZBI0I21g5
-7YkvxutnW7cfeCRwOrzvDu7LIzRXutpvX9r4vNgnKZCGups8zMQCePaloybs
-IwBsDvuYFrTKN06GztXZuWq67BEjoxvCoGplychoKF0XATyE6czvQdfCVOBV
-DaUtsN8wD7I/OgUEDwSGTZ6ElrLq8cHlVLjTCmvWKPJ74jl1xuX7chy+r+00
-cnf8oPnGhH3mAUrAaWYzIEpM0yjWnqFdWaBJ9JeysQqvWBFvuU+kkX0YL7Ea
-r+am4HtY0bqH3Rw/P6Ny6/l4vfBgIZekazQUn0YuvcUUvIK3mbOu8TfMfFtN
-EiXXRFo3ek8AmYuQrn2oLu7E7VaJ+kKFOqQKbnszfqiyCk3PFzEYn//gBlBi
-9W3L2mEsXYdT2401GS6Keam12JTT9BLgGQpTYWvj1Bgyn9rjtxyb8DS01rqk
-0NzfUaeXj83ryS2IiLiGA0mPjaTDZtWmmuyMgRrYZjiu9PCEZ8LWqRZ0gIi1
-JLHmBDm1mBGDsOJHLaQgCh+x2dzPERlQg3xmJHM6dSUo8IKhXY3CTR8e6MqA
-6OqOrVrDzLO8Yppqzxod9capcss9Kw5y1od6qcE+YBO1K+LDmR4riqy+iMSD
-3V1g6+4SZyvwLuw8vLOrNwXHmBtNfTCBD6FPAwZBPCIsAWliYzblP8CgymnA
-oHz/YJ6uM6okqJ9vMbK6QEthp8pnJuUem9DGfckvLF4+XankziCqQaZP1iDX
-9owejOnbklZucd6mHw7Z5e+vzzdWwe1UE5/BEG8I4Z12AzNftZcp5JpcKakI
-HCV9oZOgXa9LnXjYz4hGYbHkFDSXZcumKyoWL80C+xwIJx3pY9vOsi06snXx
-PGvjAfh7u6zC1WGOkpTS+/7FEaO3wwmUTRHQKAW6GLYRwLU52VBG3nPQvHXu
-hAGEfx4wlMUUm0hZy7UbBNvX1lZt47LE6rj1GxsZcdmwdYxjPIvGUf3g1sXd
-zKj0D9y/4OW2eHbo69nY1lkiuc4nwKE0dUcDaeKmWEDYFXcFWuwe5fFsvnWn
-2Rb3qk1a/ZKQLmDMwdFRj+bghlnEEA7W/f1nQbA+iJ/Fh3gt7Zk5VihTPKrb
-R9g5FzT21TW0VUPm8h3Qihm2FUH0weKMgzPcB9vNSLm90pWvQmBv8Ddvp8NP
-uLBBT2UP3d6XRPQrDyGX7WeLMHmDtSR9x7G/k2mVfVEuo4CFrpAFlEVF7c5N
-j+2GnzSQ/TfbQ9j4pP4t2Frguq3vZPwTSesJh2ueQCFtmNBj2HjVuknYfNva
-38f6xy63D4Kx1stsfrrvnq5LDDD/BH/xUhNel0XDfny7ZUyX0NQv5no+5CzD
-buHgblYUeP/pS/N85+Z/T0FIQbGCnHEJegNejV3gPlTyc2yydmMzKv0CwbSj
-MizrgqvrZcPNZUAFehklqAwH3daOtmkBNvKg1HyVzOHJMH3XCfE9gY5i6xTe
-08Sg3u0H8omeQiKSRqGYUDAoc+aRFMt5aSCKzAG56d6WXWpiQEuaMMrqGRoN
-uyD+EqE5NJe+MNMusZyGPzggAE38nmCj4Ot6hirHJL+ufWHXRoKulvuohlBY
-4y96ho+v6324T3QCOIDmO+L+vrsiXuDZ5zp54DRFAhOGSA0IMQiKIdSB7WIV
-UOQCfwlE98kogxLCK6idEEW6NBl/+kP+z8aADrHzBI7udkl0wayuPQGcfAy+
-4HPhke8jBuElYOju6g25L1FdST8caFmsZYr2DvvXKS3Vk2nJG4RlqB3sa77c
-dgQcrcDdoBFDJ2vKJuCf5XRWXxmziVS55vZvbfnHh84CdQ7B3K2M3sLNXA5R
-wBGUL6J46+fKa6FnM+7UrN2DYjLbnY9w3uifDm5YINI2qaz1KaduMfte2/Eo
-9fyEfnS2Bp2QFWz+GRwb1NbfyAm85rBYrPnw4alf3H386NwJrKuau94p08pQ
-m64ObNNbuvsIcqSBaMewqAkJPf7NAXwf4dIDcRe9VhRQEjUQrVZ3Lq3Tj6Pw
-FxIoi2F9fUltdtGHQV7NRpj4/60zlplVnY/R/wJkHOdvYT0AAA==
+H4sIAAAAAAAAA61c63bbRpL+j6foZX6slCEpUZYcW5udhJHkWIkujiXHo8zO
+CZtAk2wLRCNoQAztOM+yz7JPtnXpBhq8KIl3z5kTiyT6VpevvqouTK/Xi0pd
+pupYdIZVaeayVIk4UUWpJzqGD+JSZnKq5iorxVn2oAuT0d87w5PLs11xenUj
+LuRYpTDqrS5nAr8Wwzg2FTx0fipOZjJNVTZVnUiOx4V6wIXgmR6M7J28HF5c
+nF19e9aJcK2pKZbHwpZJZKvxXFurTVYuc9jb+dntiyhKTJzJOXxMCjkpe1qV
+k56M56qXZBb+oDV7Ke6mt38UwUpPIlkoeSxuVFwVulxGC1PcTwtT5cfir5w2
+uldLGJocC1wu0nlxLMqisuXB/v7z/YPoQWWVOo6EcHO//Rb+5p2/hRV1NhXf
+4i/w7VzqlKf5GvffN8UUvpVFPDsWs7LM7fHeXiJLWRYyvldF3z+0t5ju4ag9
+OTZVuYdrgbirMcwlzVwneu8xocReCzAuhXPaslmN5+nHZr7316aKZFXOTAHn
+7sG0QkyqNGX9DLPSZNqi8kHsJqOf4RAy0+9lCVoFjWaJyhX8ByR9Amou9BgU
+UtCTioWUyPvMjL/mf/qZKjcsNNeFGPbFNW7701aRMMXX7uAohPVFvoP/WvG9
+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
 
 -->
 
