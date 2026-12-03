@@ -146,7 +146,7 @@ _irn4jvgahsogihvs._acme-challenge.example.org. 300 IN CNAME (
     example-org.validation.region2.example.net. )
 ~~~
 
-Each ACME client then provisions its `TXT` resource record at its own CNAME target, independently of the other. Domain owners should follow {{Section 7 of I-D.ietf-dnsop-domain-verification-techniques}} and delete delegations when no longer necessary.
+Each ACME client then provisions its `TXT` resource record at its own CNAME target, independently of the other. Domain owners should follow {{Section 7 of ?I-D.ietf-dnsop-domain-verification-techniques}} and delete delegations when no longer necessary.
 
 Example response to the ACME server:
 
@@ -231,7 +231,7 @@ A collision between account labels has no security implications. The `TXT` recor
 
 ## Privacy
 
-It may be possible to correlate ownership of domain names due to the leakage of the account label. As noted in {{Section 9.8 of I-D.ietf-dnsop-domain-verification-techniques}} and {{Section 10 of I-D.ietf-dnsop-domain-verification-techniques}}, validation records are public information, as are CAA records containing the `accounturi` parameter {{RFC8657}}. Operators that are concerned about this possibility can use separate ACME accounts.
+It may be possible to correlate ownership of domain names due to the leakage of the account label. As noted in {{Section 9.8 of I-D.ietf-dnsop-domain-verification-techniques}} and {{Section 10 of I-D.ietf-dnsop-domain-verification-techniques}}, validation records are public information, as are CAA records containing the `accounturi` parameter {{?RFC8657}}. Operators that are concerned about this possibility can use separate ACME accounts.
 
 # IANA Considerations
 
