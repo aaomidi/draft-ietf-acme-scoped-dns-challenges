@@ -85,11 +85,11 @@ The `dns-account-01` challenge allows an ACME client to prove control of a domai
 The ACME challenge object is a JSON object ({{Section 8 of !RFC8555}}) containing the following fields:
 
 * type (required, string): The string "dns-account-01".
-* token (required, string): A random value that uniquely identifies the challenge. This value MUST have at least 128 bits of entropy. It MUST NOT contain any characters outside the base64url alphabet ({{Section 5 of !RFC4648}}), including padding characters ("="). See {{!RFC9846, Appendix C.1}} for information on additional requirements for secure randomness.
-* url (required, string): The URL to which a response can be posted, as defined in {{!RFC8555, Section 8}}.
-* status (required, string): The status of this challenge, as defined in {{!RFC8555, Section 8}}. Possible values are "pending", "processing", "valid", and "invalid" (see {{!RFC8555, Section 7.1.6}}).
-* validated (optional, string): The time at which the ACME server validated this challenge, as defined in {{!RFC8555, Section 8}}.
-* error (optional, object): The error that occurred while the ACME server was validating the challenge, as defined in {{!RFC8555, Section 8}}.
+* token (required, string): A random value that uniquely identifies the challenge. This value MUST have at least 128 bits of entropy. It MUST NOT contain any characters outside the base64url alphabet ({{Section 5 of !RFC4648}}), including padding characters ("="). See {{Appendix C.1 of !RFC9846}} for information on additional requirements for secure randomness.
+* url (required, string): The URL to which a response can be posted, as defined in {{Section 8 of !RFC8555}}.
+* status (required, string): The status of this challenge, as defined in {{Section 8 of !RFC8555}}. Possible values are "pending", "processing", "valid", and "invalid" (see {{Section 7.1.6 of !RFC8555}}).
+* validated (optional, string): The time at which the ACME server validated this challenge, as defined in {{Section 8 of !RFC8555}}.
+* error (optional, object): The error that occurred while the ACME server was validating the challenge, as defined in {{Section 8 of !RFC8555}}.
 
 An example challenge object is provided below:
 
@@ -108,7 +108,7 @@ To fulfill the "dns-account-01" challenge, an ACME client performs the following
 
 1. Construct Key Authorization
 
-   - Construct a key authorization ({{!RFC8555, Section 8.1}}) from the `token` value provided in the challenge and the ACME client's account key
+   - Construct a key authorization ({{Section 8.1 of !RFC8555}}) from the `token` value provided in the challenge and the ACME client's account key
    - Compute the SHA-256 digest {{FIPS180-4}} of the key authorization
 
 2. DNS Record Creation
@@ -171,7 +171,7 @@ Content-Type: application/jose+json
 
 Upon receiving the challenge response, the ACME server:
 
-1. Performs the typical JWS validation according to {{!RFC8555, Section 6.2}}
+1. Performs the typical JWS validation according to {{Section 6.2 of !RFC8555}}
 2. Constructs and stores the key authorization
 3. Computes the SHA-256 digest {{FIPS180-4}} of the stored key authorization
 4. Computes the validation domain name using the `kid` value exactly as it appears in the JWS protected header, without any normalization
@@ -192,9 +192,9 @@ name, are not affected by this recommendation.
 
 ## Errors
 
-Errors encountered during challenge validation are reported as described in {{!RFC8555, Section 6.7}}.
+Errors encountered during challenge validation are reported as described in {{Section 6.7 of !RFC8555}}.
 
-If the ACME server is unable to find a `TXT` resource record for the validation domain name, it should include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{!RFC9457, Section 3.1.4}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
+If the ACME server is unable to find a `TXT` resource record for the validation domain name, it should include the account URL it used to construct the validation domain name in the human-readable `detail` field of the problem document ({{Section 3.1.4 of !RFC9457}}). ACME clients MUST NOT parse the `detail` field or rely on the presence of the account URL in it to construct the validation domain name.
 
 Including the account URL is intended solely to assist operators in troubleshooting when the validation domain name they provisioned does not match the one computed by the ACME server. As it is not required for validation, an ACME server can omit it, e.g., to avoid ACME client reliance on its presence and prevent ossification.
 
@@ -204,7 +204,7 @@ As this challenge creates a strong dependency on the `kid` account identifier, t
 
 Such a change, e.g., to the ACME server hostname due to a service migration, may sometimes be operationally necessary. However, it invalidates all validation domain names previously provisioned by ACME clients, which would then need to be recomputed and re-provisioned. An ACME server making such a change SHOULD continue to accept requests whose `kid` contains previously issued account URLs, so that existing DNS records remain valid.
 
-The two labels prepended to the domain name being validated are 17 and 15 octets long, independent of the account URL, and are therefore always within the 63-octet label limit of {{!RFC1035, Section 2.3.4}}. Together, they add 34 octets to the length of the domain name in DNS wire format, including their length octets. The complete validation domain name MUST NOT exceed the 255-octet limit of {{!RFC1035, Section 2.3.4}}, which applies to the wire format and corresponds to 253 characters in the usual textual representation without the trailing dot. Since this added length does not depend on the account, the ACME server can determine whether the limit would be exceeded when it creates an authorization. The ACME server MUST NOT offer the `dns-account-01` challenge for an identifier whose validation domain name would exceed this limit as the challenge cannot be completed. ACME clients can use a different challenge type for such identifiers.
+The two labels prepended to the domain name being validated are 17 and 15 octets long, independent of the account URL, and are therefore always within the 63-octet label limit of {{Section 2.3.4 of !RFC1035}}. Together, they add 34 octets to the length of the domain name in DNS wire format, including their length octets. The complete validation domain name MUST NOT exceed the 255-octet limit of {{Section 2.3.4 of !RFC1035}}, which applies to the wire format and corresponds to 253 characters in the usual textual representation without the trailing dot. Since this added length does not depend on the account, the ACME server can determine whether the limit would be exceeded when it creates an authorization. The ACME server MUST NOT offer the `dns-account-01` challenge for an identifier whose validation domain name would exceed this limit as the challenge cannot be completed. ACME clients can use a different challenge type for such identifiers.
 
 If the account labels of two ACME accounts collide (see {{security-considerations}}), both ACME clients can still provision `TXT` records at the same validation domain name, as described in {{server-validation}}. If the account labels of two ACME accounts collide and the operator needs to delegate validation via a `CNAME`, a separate, new ACME account should be created and used to grant a new account label. Collisions are further discussed in {{security-considerations}}.
 
@@ -212,17 +212,17 @@ If the account labels of two ACME accounts collide (see {{security-consideration
 
 ## Relation to RFC 8555
 
-The same security considerations apply for the integrity of authorizations ({{!RFC8555, Section 10.2}}) and DNS security ({{!RFC8555, Section 11.2}}) as in the original specification for `dns-01`.
+The same security considerations apply for the integrity of authorizations ({{Section 10.2 of !RFC8555}}) and DNS security ({{Section 11.2 of !RFC8555}}) as in the original specification for `dns-01`.
 
 To allow for seamless account key rollover without the label changing, the dynamic part of the label depends on the ACME account and not the account key. This allows for long-lived labels, without the security considerations of keeping the account key static.
 
 ## Requirements of the Account Label
 
-In terms of the construction of the account label prepended to the domain name, there is no need for a cryptographic hash. The goal is to simply create a long-lived and statistically distinct label of minimal size. SHA-256 was chosen due to its existing use in the `dns-01` challenge ({{!RFC8555, Section 8.1}}).
+In terms of the construction of the account label prepended to the domain name, there is no need for a cryptographic hash. The goal is to simply create a long-lived and statistically distinct label of minimal size. SHA-256 was chosen due to its existing use in the `dns-01` challenge ({{Section 8.1 of !RFC8555}}).
 
-The first 10 bytes were picked as a tradeoff: the value needs to be short enough to stay lower than the size limits for DNS ({{!RFC1035, Section 2.3.4}}), long enough to provide sufficient probability of collision avoidance across ACME accounts, and just the right size to have base32 require no padding. As the algorithm is used for a uniform distribution of inputs, and not for integrity, the truncation is not a security issue. The length of the complete validation domain name is discussed in {{validation-domain-name-requirements}}.
+The first 10 bytes were picked as a tradeoff: the value needs to be short enough to stay lower than the size limits for DNS ({{Section 2.3.4 of !RFC1035}}), long enough to provide sufficient probability of collision avoidance across ACME accounts, and just the right size to have base32 require no padding. As the algorithm is used for a uniform distribution of inputs, and not for integrity, the truncation is not a security issue. The length of the complete validation domain name is discussed in {{validation-domain-name-requirements}}.
 
-A collision between account labels has no security implications. The `TXT` record value is derived from the key authorization, which is bound to the account key ({{!RFC8555, Section 8.1}}), so a record provisioned for one ACME account cannot satisfy a challenge for another, regardless of whether their account labels collide. The operational effect of a collision is discussed in {{validation-domain-name-requirements}}.
+A collision between account labels has no security implications. The `TXT` record value is derived from the key authorization, which is bound to the account key ({{Section 8.1 of !RFC8555}}), so a record provisioned for one ACME account cannot satisfy a challenge for another, regardless of whether their account labels collide. The operational effect of a collision is discussed in {{validation-domain-name-requirements}}.
 
 ## Privacy
 
